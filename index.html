@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopify CSV Bulk Price & Inventory Updater | CSV/JSON Tools</title>
+  <meta name="description" content="Free Shopify CSV bulk editor: upload, preview, apply pricing rules (round, margin, stock alerts) and download corrected CSV. Built for Shopify sellers.">
+  <meta name="keywords" content="shopify csv bulk editor, csv to json converter, amazon fba calculator, etsy seo, csv/json tools, shopify sellers, amazon seller tools, shopify csv bulk product price & inventory updater">
+  <meta name="robots" content="index, follow">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fc;
+      color: #1e293b;
+      line-height: 1.5;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      padding: 1.5rem;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+      color: #0f172a;
+    }
+    .subhead {
+      font-size: 1rem;
+      color: #475569;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid #3b82f6;
+      padding-left: 0.75rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 800px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card h2 svg {
+      width: 24px;
+      height: 24px;
+      stroke: #3b82f6;
+    }
+    .file-drop {
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .file-drop:hover {
+      border-color: #3b82f6;
+      background: #f0f7ff;
+    }
+    .file-drop input {
+      display: none;
+    }
+    .btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+    .btn-outline {
+      background: transparent;
+      color: #2563eb;
+      border: 1px solid #2563eb;
+    }
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .rule-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1rem;
+      margin: 1rem 0;
+    }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #f1f5f9;
+      padding: 0.4rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+    }
+    .rule-item input, .rule-item select {
+      border: 1px solid #cbd5e1;
+      border-radius: 30px;
+      padding: 0.3rem 0.6rem;
+      background: white;
+      font-size: 0.85rem;
+    }
+    .rule-item label {
+      font-weight: 500;
+      color: #334155;
+    }
+    .preview-table-wrap {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin-top: 1rem;
+      background: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #f1f5f9;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      text-align: left;
+      padding: 0.6rem 0.5rem;
+      font-weight: 600;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    td {
+      padding: 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .status-badge {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 30px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-badge.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .ad-placeholder {
+      background: linear-gradient(135deg, #f9fafb, #f1f5f9);
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 1rem;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+    .affiliate-section {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 1rem 1.2rem;
+      margin-top: 1.2rem;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .affiliate-section a {
+      color: #2563eb;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .affiliate-section a:hover {
+      text-decoration: underline;
+    }
+    .privacy-note {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 1.8rem;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 1.2rem;
+    }
+    .footer-links span {
+      cursor: default;
+    }
+    .csv-download {
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .file-name {
+      font-size: 0.85rem;
+      color: #475569;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .success-msg {
+      color: #166534;
+      font-size: 0.85rem;
+    }
+    .inline-svg {
+      display: inline-block;
+      vertical-align: middle;
+    }
+    input[type="number"] {
+      width: 80px;
+    }
+    select {
+      background: white;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📦 Shopify CSV Bulk Price & Inventory Updater</h1>
+    <div class="subhead">Upload CSV → preview changes → download corrected file. Round, margin, stock alerts.</div>
+  </header>
+
+  <!-- Main tool grid -->
+  <div class="grid-2">
+    <!-- Left: upload & rules -->
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Upload & Rules
+      </h2>
+      <div class="file-drop" id="fileDrop">
+        <input type="file" id="csvFileInput" accept=".csv,text/csv">
+        <p style="font-weight: 500;">📂 Drop CSV here or click to browse</p>
+        <p style="font-size:0.8rem; color:#64748b;">Expected columns: Title, Variant SKU, Price, Inventory quantity (or similar)</p>
+      </div>
+      <div class="file-name" id="fileNameDisplay">No file selected</div>
+
+      <div style="margin-top: 1.2rem;">
+        <div style="font-weight: 600; margin-bottom: 0.5rem;">⚙️ Pricing rules</div>
+        <div class="rule-grid">
+          <div class="rule-item">
+            <label>Round</label>
+            <select id="roundSelect">
+              <option value="none">None</option>
+              <option value="floor">Floor</option>
+              <option value="ceil">Ceil</option>
+              <option value="nearest">Nearest</option>
+            </select>
+          </div>
+          <div class="rule-item">
+            <label>Margin %</label>
+            <input type="number" id="marginPercent" value="0" step="0.1" min="-100" max="500">
+          </div>
+          <div class="rule-item">
+            <label>Stock alert ≤</label>
+            <input type="number" id="stockAlert" value="5" step="1" min="0">
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem;">
+          <button class="btn" id="applyPreviewBtn">🔍 Preview changes</button>
+          <button class="btn btn-outline" id="resetBtn">↺ Reset</button>
+        </div>
+        <div id="previewMsg" class="error-msg" style="margin-top:0.6rem;"></div>
+      </div>
+    </div>
+
+    <!-- Right: preview & download -->
+    <div class="card">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l5 5v7a2 2 0 0 1-2 2z"/></svg>
+        Preview & Export
+      </h2>
+      <div class="preview-table-wrap" id="previewTableWrap">
+        <table id="previewTable">
+          <thead>
+            <tr><th>Title</th><th>SKU</th><th>Price (new)</th><th>Qty (new)</th><th>Alert</th></tr>
+          </thead>
+          <tbody id="previewTbody">
+            <tr><td colspan="5" style="text-align:center; color:#94a3b8;">No data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="csv-download">
+        <button class="btn" id="downloadBtn" disabled>⬇️ Download corrected CSV</button>
+        <span id="rowCount" class="file-name"></span>
+      </div>
+      <div id="downloadMsg" class="success-msg" style="margin-top:0.4rem;"></div>
+    </div>
+  </div>
+
+  <!-- Ad placeholder (visible, non intrusive) -->
+  <div class="ad-placeholder">
+    <span style="font-weight: 600;">📢 Ad space</span> — Shopify experts & tools. <span style="color:#3b82f6;">Your banner here</span> (sponsored)
+  </div>
+
+  <!-- Affiliate/resource placeholder -->
+  <div class="affiliate-section">
+    <span style="font-weight: 600;">🔗 Partner tools</span>
+    <span style="display:flex; gap:1.2rem; flex-wrap:wrap;">
+      <a href="#">CSV to JSON converter</a>
+      <a href="#">Amazon FBA calculator</a>
+      <a href="#">Etsy SEO guide</a>
+    </span>
+  </div>
+
+  <!-- Privacy note + metrics -->
+  <div class="privacy-note">
+    <span>🔒 Privacy: events may be counted anonymously for product improvement. No credentials collected.</span>
+    <span class="footer-links">
+      <span>© 2025 Bulk Tools</span>
+    </span>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- metrics (privacy friendly) ----------
+    function reportEvent(name, payload = {}) {
+      if (window.ORGANISM_METRICS_ENDPOINT) {
+        try {
+          fetch(window.ORGANISM_METRICS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ event: name, ...payload, ts: Date.now() }),
+            keepalive: true
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+    window.reportEvent = reportEvent;
+
+    // ---------- state ----------
+    let originalRows = [];        // array of objects {title, sku, price, qty}
+    let previewRows = [];        // processed rows
+    let headers = [];
+
+    // DOM refs
+    const fileInput = document.getElementById('csvFileInput');
+    const fileDrop = document.getElementById('fileDrop');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const roundSelect = document.getElementById('roundSelect');
+    const marginPercent = document.getElementById('marginPercent');
+    const stockAlert = document.getElementById('stockAlert');
+    const applyBtn = document.getElementById('applyPreviewBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const previewTbody = document.getElementById('previewTbody');
+    const previewMsg = document.getElementById('previewMsg');
+    const downloadMsg = document.getElementById('downloadMsg');
+    const rowCountSpan = document.getElementById('rowCount');
+
+    // ---------- helpers ----------
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lines.length < 2) return { headers: [], rows: [] };
+      const headerLine = lines[0];
+      const cols = headerLine.split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+        // simple parse: handle quotes (basic)
+        const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        if (values.length < 2) continue;
+        const obj = {};
+        cols.forEach((c, idx) => obj[c] = values[idx] !== undefined ? values[idx] : '');
+        rows.push(obj);
+      }
+      return { headers: cols, rows };
+    }
+
+    function findColumn(row, candidates) {
+      for (let key of Object.keys(row)) {
+        const lower = key.toLowerCase();
+        for (let cand of candidates) {
+          if (lower.includes(cand)) return key;
+        }
+      }
+      return null;
+    }
+
+    // extract numeric price/qty
+    function toNumber(val) {
+      if (val === undefined || val === null) return NaN;
+      const cleaned = String(val).replace(/[^0-9.\-]/g, '');
+      return cleaned === '' ? NaN : Number(cleaned);
+    }
+
+    // apply rules to a row
+    function applyRules(row) {
+      const priceCol = findColumn(row, ['price', 'amount', 'cost', 'value']);
+      const qtyCol = findColumn(row, ['inventory', 'quantity', 'qty', 'stock', 'inventory quantity']);
+      if (!priceCol || !qtyCol) return null;
+
+      let price = toNumber(row[priceCol]);
+      let qty = toNumber(row[qtyCol]);
+      if (isNaN(price) || isNaN(qty)) return null;
+
+      // margin rule: newPrice = price * (1 + margin/100)
+      const margin = parseFloat(marginPercent.value) || 0;
+      let newPrice = price * (1 + margin / 100);
+
+      // rounding
+      const roundMode = roundSelect.value;
+      if (roundMode === 'floor') newPrice = Math.floor(newPrice * 100) / 100;
+      else if (roundMode === 'ceil') newPrice = Math.ceil(newPrice * 100) / 100;
+      else if (roundMode === 'nearest') newPrice = Math.round(newPrice * 100) / 100;
+      else newPrice = Math.round(newPrice * 100) / 100; // default round to 2 decimals
+
+      // stock alert threshold
+      const alertThreshold = parseInt(stockAlert.value, 10) || 0;
+      const lowStock = qty <= alertThreshold;
+
+      return {
+        title: row['Title'] || row['title'] || row['Product Title'] || 'Untitled',
+        sku: row['Variant SKU'] || row['SKU'] || row['sku'] || '',
+        price: newPrice.toFixed(2),
+        qty: qty,
+        alert: lowStock ? '⚠️ low' : 'ok'
+      };
+    }
+
+    // render preview table
+    function renderPreview(rows) {
+      if (!rows.length) {
+        previewTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">No data</td></tr>';
+        rowCountSpan.textContent = '';
+        downloadBtn.disabled = true;
+        return;
+      }
+      let html = '';
+      rows.forEach(r => {
+        const badgeClass = r.alert === 'ok' ? 'ok' : '';
+        html += `<tr>
+          <td>${escapeHtml(r.title)}</td>
+          <td>${escapeHtml(r.sku)}</td>
+          <td>$${r.price}</td>
+          <td>${r.qty}</td>
+          <td><span class="status-badge ${badgeClass}">${r.alert === 'ok' ? 'OK' : 'LOW'}</span></td>
+        </tr>`;
+      });
+      previewTbody.innerHTML = html;
+      rowCountSpan.textContent = `${rows.length} rows`;
+      downloadBtn.disabled = false;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return '&#039;';
+      });
+    }
+
+    // generate CSV from previewRows (using original headers but replace price/qty col)
+    function generateCSV() {
+      if (!previewRows.length || !originalRows.length) return '';
+      const headers = Object.keys(originalRows[0]);
+      // find price and qty column names
+      const priceCol = findColumn(originalRows[0], ['price', 'amount', 'cost', 'value']);
+      const qtyCol = findColumn(originalRows[0], ['inventory', 'quantity', 'qty', 'stock', 'inventory quantity']);
+      if (!priceCol || !qtyCol) return '';
+
+      const newHeaders = headers.map(h => h);
+      const lines = [newHeaders.join(',')];
+      previewRows.forEach((row, idx) => {
+        const orig = originalRows[idx];
+        if (!orig) return;
+        const newObj = { ...orig };
+        newObj[priceCol] = row.price;
+        newObj[qtyCol] = row.qty;
+        // Build line preserving order
+        const vals = newHeaders.map(h => {
+          let v = newObj[h] !== undefined ? newObj[h] : '';
+          if (typeof v === 'string' && (v.includes(',') || v.includes('"'))) {
+            v = '"' + v.replace(/"/g, '""') + '"';
+          }
+          return v;
+        });
+        lines.push(vals.join(','));
+      });
+      return lines.join('\n');
+    }
+
+    // ---------- events ----------
+    fileDrop.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      fileNameDisplay.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result;
+        const parsed = parseCSV(text);
+        if (!parsed.rows.length) {
+          previewMsg.textContent = '⚠️ No valid rows found. Check CSV format.';
+          originalRows = [];
+          previewRows = [];
+          renderPreview([]);
+          return;
+        }
+        originalRows = parsed.rows;
+        headers = parsed.headers;
+        previewMsg.textContent = '';
+        // auto preview with default rules
+        applyPreview();
+        reportEvent('csv_uploaded', { rows: originalRows.length });
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function applyPreview() {
+      if (!originalRows.length) {
+        previewMsg.textContent = 'Upload a CSV first.';
+        return;
+      }
+      const processed = [];
+      for (let row of originalRows) {
+        const result = applyRules(row);
+        if (result) processed.push(result);
+      }
+      previewRows = processed;
+      renderPreview(processed);
+      downloadMsg.textContent = '';
+      reportEvent('preview_applied', { rows: processed.length });
+    }
+
+    applyBtn.addEventListener('click', () => {
+      applyPreview();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      roundSelect.value = 'none';
+      marginPercent.value = '0';
+      stockAlert.value = '5';
+      if (originalRows.length) {
+        applyPreview();
+      } else {
+        previewTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8;">No data</td></tr>';
+        rowCountSpan.textContent = '';
+        downloadBtn.disabled = true;
+        previewMsg.textContent = '';
+      }
+      reportEvent('reset_clicked');
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!previewRows.length) return;
+      const csv = generateCSV();
+      if (!csv) {
+        downloadMsg.textContent = 'Error generating CSV.';
+        return;
+      }
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shopify_updated_products.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      downloadMsg.textContent = '✅ CSV downloaded.';
+      reportEvent('download_csv', { rows: previewRows.length });
+    });
+
+    // drag & drop
+    fileDrop.addEventListener('dragover', (e) => e.preventDefault());
+    fileDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    // initial disabled
+    downloadBtn.disabled = true;
+  })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
